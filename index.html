@@ -2,130 +2,235 @@
 <html lang="is">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Gjaldskrárverk – talning</title>
+<meta name="theme-color" content="#ffffff" id="metaTheme">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gjaldskrá">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("gj_theme")||"auto";}catch(e){}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <style>
-*{box-sizing:border-box}body{font-family:Arial,system-ui,sans-serif;margin:0;background:#e8eaed;color:#111}
-.sticky{position:sticky;top:0;z-index:10;background:#111;color:#fff;padding:8px 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.sticky input{padding:10px;border-radius:8px;border:1px solid #777;font-size:14px}
-.toptitle{color:#fff;font-weight:800;font-size:19px;flex:1;min-width:135px;text-align:center}
-.live{background:#fff;color:#111;border-radius:8px;padding:9px;font-size:13px;font-weight:800}
-button{cursor:pointer}.sticky button,.green{background:#0a7a3f;color:#fff;border:0;border-radius:8px;padding:12px;font-weight:800}
-button:disabled{opacity:.5;cursor:wait}
-.wrap{max-width:1100px;margin:auto;padding:10px}.small{color:#555;font-size:12px}
-.card,.auth{background:#fff;border:2px solid #999;border-radius:10px;padding:12px;margin:10px 0}.auth{border-color:#333}
-details.card{padding:0}details.card summary{padding:12px;font-weight:800;cursor:pointer;background:#efefef;border-radius:10px;list-style:none}
-details.card summary::-webkit-details-marker{display:none}
-details.card .inner{padding:12px}
-details.card[open] summary{border-bottom:2px solid #999;border-radius:10px 10px 0 0}
-details.auth{padding:0}details.auth summary{padding:12px;font-weight:800;cursor:pointer;background:#efefef;border-radius:10px;list-style:none}
-details.auth summary::-webkit-details-marker{display:none}
-details.auth .authinner{padding:12px}
-details.auth[open] summary{border-bottom:2px solid #999;border-radius:10px 10px 0 0}
-.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+:root{
+  --bg:#f3f5f4;--card:#fff;--text:#1d2420;--muted:#66706a;--line:#e1e6e3;--soft:#f7f9f8;
+  --input:#f4f6f5;--accent:#3f9b6e;--accent-ink:#fff;--accent-soft:#e3f2ea;--accent-text:#2a7653;
+  --has:#eef8f2;--bar:#ffffff;--bar-line:#e1e6e3;--danger:#c0392b;--btn:#fff;--btn-line:#d5dbd8;
+  --shadow:0 1px 3px rgba(20,40,30,.06);
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#121614;--card:#1b201d;--text:#e6ebe8;--muted:#98a39d;--line:#2b322e;--soft:#20262299;
+  --input:#232a26;--accent:#58b386;--accent-ink:#0f1a14;--accent-soft:#21352a;--accent-text:#7fd0a6;
+  --has:#1c2b23;--bar:#171c19;--bar-line:#2b322e;--danger:#ff7b6b;--btn:#232a26;--btn-line:#343c37;
+  --shadow:none;color-scheme:dark;
+}
+@media (prefers-color-scheme:dark){
+  :root[data-theme="auto"]{
+    --bg:#121614;--card:#1b201d;--text:#e6ebe8;--muted:#98a39d;--line:#2b322e;--soft:#20262299;
+    --input:#232a26;--accent:#58b386;--accent-ink:#0f1a14;--accent-soft:#21352a;--accent-text:#7fd0a6;
+    --has:#1c2b23;--bar:#171c19;--bar-line:#2b322e;--danger:#ff7b6b;--btn:#232a26;--btn-line:#343c37;
+    --shadow:none;color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{font-family:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-feature-settings:"tnum";margin:0;background:var(--bg);color:var(--text);
+  padding-bottom:env(safe-area-inset-bottom);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:disabled{opacity:.4;cursor:default}
+
+/* Top bar */
+.sticky{position:sticky;top:0;z-index:10;background:var(--bar);border-bottom:1px solid var(--bar-line);
+  padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top));box-shadow:var(--shadow)}
+.barin{max-width:1100px;margin:auto;display:flex;gap:8px;align-items:center;position:relative}
+.monthnav{display:flex;align-items:center;gap:2px;flex:1;min-width:0}
+.navbtn{width:38px;height:42px;border:0;background:transparent;border-radius:10px;font-size:22px;color:var(--muted);flex:none}
+.navbtn:hover{background:var(--soft)}
+.monthlbl{position:relative;border:0;background:transparent;border-radius:10px;padding:3px 8px;text-align:left;min-width:0;flex:0 1 auto}
+.monthlbl:hover{background:var(--soft)}
+.monthlbl .m{display:block;font-weight:700;font-size:17px;white-space:nowrap;letter-spacing:-.01em}
+.monthlbl .r{display:block;font-size:12px;color:var(--muted);white-space:nowrap}
+.monthnav{position:relative;flex:none}
+.toptitle{flex:1;text-align:center;font-weight:700;font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.titlerow{display:none;text-align:center;font-size:12px;font-weight:600;color:var(--muted);margin:-2px 0 4px}
+@media(max-width:760px){.toptitle{display:none}.titlerow{display:block}.monthnav{flex:1;min-width:0}}
+.mpop{position:absolute;top:calc(100% + 8px);left:0;z-index:30;width:280px;background:var(--card);border:1px solid var(--line);border-radius:16px;
+  box-shadow:0 10px 30px rgba(0,0,0,.18);padding:10px}
+.mphead{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:16px;margin-bottom:6px}
+.mpgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.mpgrid button{border:1px solid transparent;background:transparent;border-radius:10px;padding:11px 0;font-weight:600;font-size:14px;color:var(--text)}
+.mpgrid button:hover{background:var(--soft);border-color:var(--line)}
+.mpgrid button.now{border-color:var(--accent)}
+.mpgrid button.sel{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.mpfoot{display:flex;justify-content:flex-end;margin-top:8px;border-top:1px solid var(--line);padding-top:8px}
+.mpfoot button{border:0;background:var(--accent-soft);color:var(--accent-text);font-weight:600;font-size:13px;border-radius:8px;padding:8px 12px}
+.live{background:var(--accent-soft);color:var(--accent-text);border-radius:10px;padding:9px 11px;font-size:14px;font-weight:700;white-space:nowrap}
+.sync{position:absolute;right:0;top:100%;margin-top:10px;background:#fff4d6;color:#7a5a00;border-radius:8px;padding:3px 8px;font-size:12px;font-weight:600;white-space:nowrap}
+.sync:empty{display:none}
+.iconbtn{background:transparent;color:var(--text);border:1px solid var(--btn-line);border-radius:10px;min-width:42px;height:42px;padding:0 9px;font-size:19px;display:inline-flex;align-items:center;justify-content:center}
+.dlbtn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;height:42px;padding:0 14px;font-weight:700;white-space:nowrap}
+@media(max-width:560px){.dlbtn .long{display:none}.barin{gap:5px}.monthlbl .m{font-size:15px}.monthlbl{padding:3px 4px}.navbtn{width:26px}.iconbtn{min-width:40px;padding:0 6px}.dlbtn{padding:0 11px}.live{padding:9px 8px}}
+@media(min-width:561px){.dlbtn .short{display:none}}
+
+.wrap{max-width:1100px;margin:auto;padding:10px}
+.small{color:var(--muted);font-size:12px}
+
+/* Cards */
+.card,.auth{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:10px 0;box-shadow:var(--shadow);overflow:hidden}
+details.card>summary,details.auth>summary{padding:13px 14px;font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:8px}
+details>summary::-webkit-details-marker{display:none}
+details.card>summary::after,details.auth>summary::after,details.sec>summary::after{content:"▾";color:var(--muted);transition:transform .15s}
+details:not([open])>summary::after{transform:rotate(-90deg)}
+details.card[open]>summary,details.auth[open]>summary{border-bottom:1px solid var(--line)}
+.inner{padding:12px 14px}
+.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px}
 @media(max-width:620px){.field-grid{grid-template-columns:1fr}}
-label{display:block;font-size:13px;font-weight:700}
-label input,.auth input{display:block;width:100%;padding:10px;border:1px solid #999;border-radius:6px;margin:4px 0 8px;font-size:15px}
-label input{background:#d9d9d9}.auth input{background:#fff}
-.showpass{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin:0 0 8px}
+label{display:block;font-size:13px;font-weight:700;color:var(--muted)}
+label input,label select,.auth input{display:block;width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;margin:4px 0 8px;font-size:16px;background:var(--input);color:var(--text)}
+.showpass{display:flex;align-items:center;gap:8px;font-size:13px;margin:0 0 8px}
 .showpass input{width:auto;margin:0}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.actions button{padding:11px;border:1px solid #111;border-radius:8px;background:#fff;font-weight:700}
-.actions button.dark{background:#111;color:#fff}.actions button.green{background:#0a7a3f;color:#fff;border-color:#0a7a3f}
-.actions button[aria-pressed="true"]{background:#111;color:#fff}
-#status{font-size:13px;font-weight:700;margin:6px 0}
-#status.err{color:#c00000}
-#authStatus{font-size:13px;font-weight:700;margin:6px 0}
-#authStatus.err{color:#c00000}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.actions button{padding:11px 13px;border:1px solid var(--btn-line);border-radius:10px;background:var(--btn);font-weight:700}
+.actions button.dark{background:var(--text);color:var(--bg);border-color:var(--text)}
+.actions button.green{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.actions button[aria-pressed="true"]{background:var(--text);color:var(--bg)}
+#status,#authStatus{font-size:13px;font-weight:700;margin:6px 0}
+#status.err,#authStatus.err{color:var(--danger)}
+.hint{font-size:12px;color:var(--muted);margin:-2px 0 8px}
+
+/* Search */
+.searchbox{position:relative;margin:10px 0}
+.searchbox input{width:100%;padding:12px 40px 12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font-size:16px;box-shadow:var(--shadow)}
+.searchbox button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:transparent;font-size:20px;color:var(--muted);width:34px;height:34px}
+.searchbox input:placeholder-shown+button{display:none}
+
+/* Sections and rows */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
 @media(max-width:820px){.grid{grid-template-columns:1fr}}
-details.sec{background:#fff;border:2px solid #999;border-radius:10px;margin-bottom:10px;overflow:hidden}
-details.sec summary{padding:10px;background:#bfbfbf;font-weight:800;cursor:pointer;font-size:14px}
-.hrow,.rrow{display:grid;align-items:center;font-size:13px}
-.hrow{background:#e7e6e6;font-weight:700;border-bottom:1px solid #999}
-.hrow div,.rrow div{padding:6px}.rrow{border-bottom:1px solid #eee}
-.rrow.hidden-row{background:#f3f3f3;color:#666}
+details.sec{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:10px;overflow:hidden;box-shadow:var(--shadow)}
+details.sec>summary{padding:12px 12px;background:var(--soft);font-weight:700;cursor:pointer;font-size:14px;list-style:none;display:flex;align-items:center;gap:8px}
+details.sec>summary .t{flex:1}
+.badge{font-size:12px;font-weight:600;background:var(--accent-soft);color:var(--accent-text);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.badge:empty{display:none}
+details.sec.fav>summary{background:transparent;border-bottom:1px solid var(--line)}
+.hrow,.rrow{display:grid;align-items:center;font-size:13.5px}
+.hrow{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.02em;border-bottom:1px solid var(--line)}
+.hrow div,.rrow div{padding:6px 8px}
+.rrow{border-bottom:1px solid var(--line);transition:background .15s}
+.rrow:last-child{border-bottom:0}
+.rrow.has{background:var(--has)}
+.rrow.hidden-row{opacity:.5}
+.rrow .code{color:var(--muted);font-variant-numeric:tabular-nums}
+.rrow .units{text-align:center;color:var(--muted);font-variant-numeric:tabular-nums}
 .vischeck{width:20px;height:20px}
-.grey{display:flex;align-items:center;justify-content:space-between;background:#d9d9d9;border-left:1px solid #999;padding:3px!important;gap:4px}
-.grey button{width:42px;height:44px;font-size:19px;border:1px solid #777;border-radius:7px;background:#fff}
-.grey button.plus{background:#111;color:#fff;border-color:#111}
-.cnt{font-weight:800;text-align:center;min-width:24px}
-.s3head,.s3row{display:grid;grid-template-columns:minmax(0,1fr) 145px;align-items:center;font-size:13px}
-.s3head{background:#e7e6e6;font-weight:700;border-bottom:1px solid #999}
-.s3head div,.s3row div{padding:6px}.s3row{border-bottom:1px solid #eee}
-.s3row input{width:100%;height:40px;padding:6px;border:1px solid #999;border-radius:4px;background:#d9d9d9;font:inherit}
-.s3row.calc input{background:#efefef;border-style:dashed;color:#333}
+.ctl{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:4px 6px!important}
+.ctl button{width:44px;height:44px;font-size:22px;font-weight:400;line-height:1;border:1px solid var(--btn-line);border-radius:10px;background:var(--btn);touch-action:manipulation}
+.ctl button.plus{background:var(--accent-soft);color:var(--accent-text);border-color:transparent;font-weight:600}
+.ctl button:active{transform:scale(.94)}
+.cnt{font-weight:700;text-align:center;min-width:26px;font-size:16px;font-variant-numeric:tabular-nums}
+.rrow.has .cnt{color:var(--accent-text)}
+.rrow.bump .cnt{animation:bump .25s}
+@keyframes bump{50%{transform:scale(1.35)}}
+.empty{padding:18px;text-align:center;color:var(--muted);background:var(--card);border:1px dashed var(--line);border-radius:14px}
+
+/* Section III */
+.s3head,.s3row{display:grid;grid-template-columns:minmax(0,1fr) 130px;align-items:center;font-size:13px}
+.s3head{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;border-bottom:1px solid var(--line)}
+.s3head div,.s3row div{padding:6px 8px}.s3row{border-bottom:1px solid var(--line)}
+.s3row input{width:100%;height:40px;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--input);color:var(--text);font:inherit}
+.s3row.calc input{background:transparent;border-style:dashed;color:var(--muted)}
 .s3foot{padding:10px}
+
+.seg{display:inline-flex;border:1px solid var(--btn-line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:9px 13px;font-weight:600;font-size:14px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent-text)}
+.row2{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 4px}
+.row2 .lbl{font-size:13px;font-weight:700;color:var(--muted)}
+.sumline{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px}
+.sumline b{font-size:16px}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--text);color:var(--bg);
+  padding:10px 16px;border-radius:12px;font-size:14px;font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,.25);z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
 </style>
 </head>
 <body>
-<div class="sticky">
-<input type="month" id="period" aria-label="Mánuður" lang="is">
+<div class="sticky"><div class="titlerow">Reikningur vegna læknisverka</div><div class="barin">
+<div class="monthnav">
+<button id="prevM" class="navbtn" type="button" aria-label="Fyrri mánuður">‹</button>
+<button id="monthLbl" class="monthlbl" type="button" aria-label="Velja mánuð"><span class="m" id="mName">–</span><span class="r" id="mRange"></span></button><input type="hidden" id="period">
+<button id="nextM" class="navbtn" type="button" aria-label="Næsti mánuður">›</button>
+<div class="mpop" id="mpop" hidden role="dialog" aria-label="Velja mánuð">
+<div class="mphead"><button type="button" class="navbtn" id="mpPrev" aria-label="Fyrra ár">‹</button><span id="mpYear">2027</span><button type="button" class="navbtn" id="mpNext" aria-label="Næsta ár">›</button></div>
+<div class="mpgrid" id="mpGrid"></div>
+<div class="mpfoot"><button type="button" id="mpNow">Núverandi tímabil</button></div>
+</div>
+</div>
 <span class="toptitle">Reikningur vegna læknisverka</span>
 <span class="live" id="live">0 ein.</span>
-<button id="dlTop" type="button">Sækja útfyllt Excel</button>
-</div>
+<button id="undoBtn" class="iconbtn" type="button" title="Afturkalla síðasta smell" aria-label="Afturkalla" disabled>↶</button>
+<button id="dlTop" class="dlbtn" type="button"><span class="long">Sækja Excel</span><span class="short">Excel</span></button>
+<span class="sync" id="sync"></span>
+</div></div>
 <div class="wrap">
 <details class="auth" id="authCard" open>
-<summary id="authSummary">Innskráning – smella til að opna / loka</summary>
-<div class="authinner">
+<summary id="authSummary">Innskráning</summary>
+<div class="inner">
 <div id="authStatus">Ekki innskráð/ur</div>
-<input id="email" type="email" placeholder="Netfang"><input id="pass" type="password" placeholder="Lykilorð">
+<input id="email" type="email" placeholder="Netfang" autocomplete="username"><input id="pass" type="password" placeholder="Lykilorð" autocomplete="current-password">
 <label class="showpass"><input id="showPass" type="checkbox"> Sýna lykilorð</label>
 <div class="actions"><button id="btnIn" class="dark" type="button">Skrá inn</button><button id="btnUp" type="button">Nýskrá</button><button id="btnOut" type="button">Skrá út</button></div>
 </div>
 </details>
 <div id="app" hidden>
 <details class="card" id="tplCard">
-<summary>Upplýsingar – smella til að opna / loka</summary>
+<summary>Upplýsingar</summary>
 <div class="inner">
-<div id="tplStatus">Sæki Excel-grunnskrá…</div>
+<div id="tplStatus" class="small">Sæki Excel-grunnskrá…</div>
 <div id="status" role="status">—</div>
 <div class="field-grid">
 <label>Heilsugæslustöð<input id="fStod" type="text"></label>
 <label>Nafn læknis<input id="fName" type="text"></label>
-<label>Kennitala<input id="fKt" type="text"></label><div></div>
+<label>Kennitala<input id="fKt" type="text" inputmode="numeric"></label>
+<label>Einingaverð (kr.)<input id="fPrice" type="text" inputmode="decimal" placeholder="t.d. 231,7"></label>
 <label>Frá – upphaf tímabils<input id="dateFrom" type="date"></label>
 <label>Til – lok tímabils<input id="dateTo" type="date"></label>
 </div>
+<div class="row2"><button type="button" id="calcKr" class="iconbtn" style="font-size:14px;font-weight:600;padding:0 12px">Reikna krónutölu</button><span id="sumLine" class="sumline" hidden></span></div>
+<div class="hint">Tímabil er sjálfgefið 16. fyrri mánaðar til 15. valins mánaðar. Einingaverð er skrifað í Excel í stað verðsins í grunnskránni. Ýttu á „Vista upplýsingar“ eftir breytingar.</div>
 <div class="actions">
 <button id="saveHead" class="dark" type="button">Vista upplýsingar</button>
 <button id="rst" type="button">Núllstilla mánuð</button>
 <button id="dl" class="green" type="button">Sækja útfyllt Excel</button>
 </div>
-<div class="actions">
-<button id="toggleHidden" type="button" aria-pressed="false">Sýna faldar raðir: OFF</button>
-</div>
-</div>
-</details>
-<details class="card" id="customCard">
-<summary>Bæta við eigin röð – smella til að opna / loka</summary>
-<div class="inner">
-<div class="field-grid">
-<label>Taxti<input id="cCode" placeholder="t.d. 7.21"></label>
-<label>Heiti<input id="cLabel" placeholder="Heiti verks"></label>
-<label>Ein.<input id="cUnits" type="number" min="0" step="any" placeholder="12"></label>
-<label>Hlið<select id="cSide" style="display:block;width:100%;padding:10px;margin:4px 0 8px"><option value="left">Vinstri – F</option><option value="right">Hægri – O</option></select></label>
-</div>
-<div class="actions"><button id="cAdd" type="button">Vista röð</button><button id="cDel" type="button">Eyða eigin röð</button></div>
+<div class="row2"><span class="lbl">Þema</span><div class="seg" id="themeSeg"><button type="button" data-t="auto">Sjálfvirkt</button><button type="button" data-t="light">Ljóst</button><button type="button" data-t="dark">Dökkt</button></div>
+<button id="toggleHidden" class="iconbtn" style="font-size:14px;font-weight:600;padding:0 12px" type="button" aria-pressed="false">Fela / sýna raðir</button></div>
 </div>
 </details>
+<div class="searchbox"><input id="search" type="search" placeholder="Leita að taxta eða heiti, t.d. 7.12 eða sár" autocomplete="off"><button id="searchClear" type="button" aria-label="Hreinsa leit">×</button></div>
+<div id="fav"></div>
+<div id="noHits" class="empty" hidden>Ekkert fannst.</div>
 <div class="grid"><div id="left"></div><div><div id="right"></div>
 <details class="sec" id="s3Card">
-<summary>III. Afkastatengd laun (bókun 5)</summary>
+<summary><span class="t">III. Afkastatengd laun (bókun 5)</span></summary>
 <div class="s3head"><div>Lýsing</div><div>Gildi</div></div>
-<div class="s3row"><div>Dagar</div><div><input id="s3_dagar" type="number" min="0" step="1" placeholder="t.d. 15"></div></div>
-<div class="s3row calc"><div>Lágmarksfjöldi viðtala m.v. fullt starf (10 pr. dag)</div><div><input id="s3_c1" readonly tabindex="-1"></div></div>
-<div class="s3row"><div>Starfshlutfall</div><div><input id="s3_star" type="number" min="0" step="any" placeholder="100"></div></div>
+<div class="s3row"><div>Dagar</div><div><input id="s3_dagar" type="number" min="0" step="1" placeholder="t.d. 15" inputmode="numeric"></div></div>
+<div class="s3row calc"><div>Lágmarksfjöldi viðtala m.v. fullt starf (8 pr. dag)</div><div><input id="s3_c1" readonly tabindex="-1"></div></div>
+<div class="s3row"><div>Starfshlutfall</div><div><input id="s3_star" type="number" min="0" step="any" placeholder="100" inputmode="decimal"></div></div>
 <div class="s3row calc"><div>Lágmarksfjöldi viðtala m.v. starfshlutfall læknis</div><div><input id="s3_c2" readonly tabindex="-1"></div></div>
-<div class="s3row"><div>Stjórnunarafsláttur</div><div><input id="s3_stj" type="number" min="0" step="any" placeholder="0"></div></div>
+<div class="s3row"><div>Stjórnunarafsláttur</div><div><input id="s3_stj" type="number" min="0" step="any" placeholder="0" inputmode="decimal"></div></div>
 <div class="s3row calc"><div>Lágmarksfjöldi að frádregnum stjórnunarafsl.</div><div><input id="s3_c3" readonly tabindex="-1"></div></div>
-<div class="s3row"><div>a - fundir og kennsla</div><div><input id="s3_a" type="number" min="0" step="1" placeholder="0"></div></div>
-<div class="s3row"><div>b - önnur sérverkefni</div><div><input id="s3_b" type="number" min="0" step="1" placeholder="0"></div></div>
+<div class="s3row"><div>a – fundir og kennsla</div><div><input id="s3_a" type="number" min="0" step="1" placeholder="0" inputmode="numeric"></div></div>
+<div class="s3row"><div>b – önnur sérverkefni</div><div><input id="s3_b" type="number" min="0" step="1" placeholder="0" inputmode="numeric"></div></div>
 <div class="s3row calc"><div>Hámarksafsláttur fyrir lið a og b eru 20 viðtöl á mánuði.</div><div><input id="s3_c4" readonly tabindex="-1"></div></div>
 <div class="s3row calc"><div>Samtals lágmarksfjöldi viðtala læknis</div><div><input id="s3_c5" readonly tabindex="-1"></div></div>
-<div class="s3row"><div>Heildarfjöldi viðtala læknis</div><div><input id="s3_heild" type="number" min="0" step="1" placeholder="0"></div></div>
+<div class="s3row"><div>Heildarfjöldi viðtala læknis</div><div><input id="s3_heild" type="number" min="0" step="1" placeholder="0" inputmode="numeric"></div></div>
 <div class="s3row calc"><div>Umframviðtöl mánaðar</div><div><input id="s3_c6" readonly tabindex="-1"></div></div>
 <div class="s3row calc"><div>Samtals einingar v/bókunar 5 *)</div><div><input id="s3_be" readonly tabindex="-1"></div></div>
 <div class="s3foot"><span class="small" id="s3auto">Sjálfvirk vistun: tilbúið. Aðeins 6 reitir skrifast í Excel: L31, M32, M35, M39, M40, M44.</span></div>
@@ -133,220 +238,385 @@ details.sec summary{padding:10px;background:#bfbfbf;font-weight:800;cursor:point
 </div></div>
 </div>
 </div>
+<div class="toast" id="toast"></div>
 <script>
 const SUPA_URL="https://szakeawnkzxhmfvhxvhj.supabase.co";
 const SUPA_ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN6YWtlYXdua3p4aG1mdmh4dmhqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA2MjY5ODgsImV4cCI6MjEwNjIwMjk4OH0.w7h02gfAMc28-kml4Vkrdk-n2iGp3LvIhmQXUfAfHho";
 const BUCKET="templates",TPL_PATH="Gjaldskrarverk_base.xlsx";
 const LEFT=[
-{title:"I. Viðtöl og vitjanir",items:[["101","Stutt viðtal  <15 mín.",11],["102","Stutt viðtal  <15 mín. sérfræðings",14],["103","Viðtal og skoðun",14],["104","Viðtal og skoðun sérfræðings",19.5],["111","Vitjun, hvert sem er",27],["112","Vitjun sérfræðings",33],["131","Hverjar byrj. 15 mín í dvöl > 30 mín",12],["141","Hverjar byrj. 15 mín í ferð m. sjúkl.",12],["151","Endurlífgun",100],["152","Slysahjálp á vetvangi",100]]},
-{title:"1 Augnlækningar",items:[["1.3","Skoðun. með slitlampa",10],["1.4","Aðskotahlutur tekinn úr glæru",15],["1.5","Skolun á auga",15]]},
+{title:"I. Viðtöl og vitjanir",items:[["101","Stutt viðtal <15 mín.",11],["102","Stutt viðtal <15 mín. sérfræðings",14],["103","Viðtal og skoðun",14],["104","Viðtal og skoðun sérfræðings",19.5],["111","Vitjun, hvert sem er",27],["112","Vitjun sérfræðings",33],["131","Hverjar byrj. 15 mín í dvöl > 30 mín",12],["141","Hverjar byrj. 15 mín í ferð m. sjúkl.",12],["151","Endurlífgun",100],["152","Slysahjálp á vettvangi",100]]},
+{title:"1 Augnlækningar",items:[["1.3","Skoðun með slitlampa",10],["1.4","Aðskotahlutur tekinn úr glæru",15],["1.5","Skolun á auga",15]]},
 {title:"2 Geðlækningar",items:[["2.1","Geðviðtal 20 mín",20],["2.2","Geðviðtal 45 mín",35]]},
 {title:"3 HNE-lækningar",items:[["3.1","Smásjárskoðun á miðeyra",4],["3.2","Stapedius viðbragð",4],["3.4","Aðskotahl. tekinn úr nefi, eyra, koki",4],["3.5","Heyrnarpróf",8],["3.6","Nef stíflað til að stoppa blóðnasir",10],["3.7","Svimapróf",10],["3.11","Nefslímhúð brennd",12]]},
 {title:"4 Húðlækningar",items:[["4.1","Rafmagnsaðgerð",10],["4.3","Smásjárgreining / húðstrok",10],["4.4","Innspýting í húðmein",10],["4.5","Meðferð við vörtum (eitt gjald)",12],["4.6","Condyloma meðferð (eitt gjald)",17]]},
 {title:"5 Kvenlækningar",items:[["5.1","PAP-strok",6],["5.2","Gynskoðun, þreyf. og inspection",10],["5.4","Settur þvagleggur, kona",12]]},
 {title:"6 Lyflækningar",items:[["6.1","Inndæling í vöðva- og sinafestur",8],["6.3","Gefið innúðalyf með úðavél",10],["6.4","Liðástunga aðrir en mjaðmaliðir",10],["6.5","Infusion",10]]},
-{title:"7 Skurðlækningar",items:[["7.1","Búið um brunasár",9],["7.2","Dregið í litla liði",10],["7.3","Umbúðir um beinbrot, ekki gips",10],["7.4","Vatnshaulsástunga",11],["7.5","Innspýting v. gyllinæðar",11],["7.6","Skorið inn á æð v. vökvagjafar",20],["7.9","Settur þvagleggur, karl",28],["7.10","Húðbreyt. brenndar eða frystar  1-10",12],["7.11","Opnuð ígerð eða blóðhlaup",12],["7.12","Saumað minnih. sár, klippt úr sári",12],["7.13","Teknar vörtur eða m.h. húðbr. 1-3",12],["7.14","Tekin nögl",12],["7.15","Tekið vefjasýni",12],["7.16","Königs-aðgerð",19],["7.17","Tekið subcutan æxli",19],["7.18","Tekinn aðskotahl. djúpt úr holdi",30],["7.19","Dregið í stóran lið",30],["7.20","Gipsumbúðir, brot sett og gipsað",50]]}
+{title:"7 Skurðlækningar",items:[["7.1","Búið um brunasár",9],["7.2","Dregið í litla liði",10],["7.3","Umbúðir um beinbrot, ekki gips",10],["7.4","Vatnshaulsástunga",11],["7.5","Innspýting v. gyllinæðar",11],["7.6","Skorið inn á æð v. vökvagjafar",20],["7.9","Settur þvagleggur, karl",28],["7.10","Húðbreyt. brenndar eða frystar 1-10",12],["7.11","Opnuð ígerð eða blóðhlaup",12],["7.12","Saumað minnih. sár, klippt úr sári",12],["7.13","Teknar vörtur eða m.h. húðbr. 1-3",12],["7.14","Tekin nögl",12],["7.15","Tekið vefjasýni",12],["7.16","Königs-aðgerð",19],["7.17","Tekið subcutan æxli",19],["7.18","Tekinn aðskotahl. djúpt úr holdi",30],["7.19","Dregið í stóran lið",30],["7.20","Gipsumbúðir, brot sett og gipsað",50]]}
 ];
 const RIGHT=[
 {title:"8 Svæfingar og deyfingar",items:[["8.1","Minni háttar staðdeyfing",8],["8.2","Minniháttar leiðsludeyfing",8],["8.4","N. medianus eða n. ulnaris deyfing",20]]},
-{title:"9 Taugalækningar",items:[["9.1","Álag v.nákvæmrar taugaskoðunar",15]]},
+{title:"9 Taugalækningar",items:[["9.1","Álag v. nákvæmrar taugaskoðunar",15]]},
 {title:"10 Rannsóknir",items:[["10.2","Hb mæling",4],["10.3","Blóðsykurmæling",4],["10.4","CRP mæling",4],["10.8","Alm. þvagrannsókn og smásjársk.",5],["10.12","Þungunarpróf",6],["10.13","Hálsstrok v. streptokokkarannsóknar",4],["10.14","Hjartalínurit",6.5]]}
 ];
 const S3_EDIT=["s3_dagar","s3_star","s3_stj","s3_a","s3_b","s3_heild"];
 const IS_MONTHS=["janúar","febrúar","mars","apríl","maí","júní","júlí","ágúst","september","október","nóvember","desember"];
+const FAV_N=8;
 const $=id=>document.getElementById(id);
 const sb=window.supabase.createClient(SUPA_URL,SUPA_ANON);
 let user=null,counts={},customs=[],tplBytes=null,hidden=new Set(),showHidden=false,loading=false,busy=false,loadVersion=0,s3Timer=null,s3Saving=false;
-$("period").value=new Date().toLocaleDateString("sv-SE",{timeZone:"Atlantic/Reykjavik"}).slice(0,7);
+let tplPrice=null;
+let queue=[],flushing=false,retryTimer=null,undoStack=[],usage={},query="";
+
+/* ---------- Small helpers ---------- */
+const fmtNum=n=>Number(n).toLocaleString("is-IS",{maximumFractionDigits:1});
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function recall(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
+function uid(){return user?user.id:"anon";}
 function month(){return $("period").value;}
-function fileMonthPart(){const m=String(month()||"").match(/^(\d{4})-(\d{2})$/);if(!m)return month()||"ukjent";const mi=Number(m[2])-1;return `${IS_MONTHS[mi]}-${m[1]}`;}
-function status(m,isErr){const el=$("status");el.textContent=m;el.classList.toggle("err",!!isErr);}
+function fileMonthPart(){const m=String(month()||"").match(/^(\d{4})-(\d{2})$/);if(!m)return month()||"othekkt";return `${IS_MONTHS[Number(m[2])-1]}-${m[1]}`;}
+function status(m,isErr){const el=$("status");el.textContent=m;el.classList.toggle("err",!!isErr);if(isErr)toast(m);}
 function authMsg(m,isErr){const el=$("authStatus");el.textContent=m;el.classList.toggle("err",!!isErr);}
+let toastTimer=null;
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2200);}
 function showHeadError(m){const d=$("tplCard");if(d)d.open=true;status(m,true);setTimeout(()=>{const el=$("status");if(el&&el.scrollIntoView)el.scrollIntoView({behavior:"smooth",block:"center"});},0);}
 function norm(v){if(v==null)return "";if(typeof v==="object"){if(v.text!=null)return String(v.text).trim();if(v.richText)return v.richText.map(x=>x.text).join("").trim();return "";}return String(v).trim();}
+function fold(s){return String(s).toLocaleLowerCase("is").normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
+function isNetErr(e){const m=String(e&&e.message||e||"");return !navigator.onLine||/fetch|network|load failed|timeout/i.test(m);}
+
+/* ---------- Theme ---------- */
+const THEME_NAMES={auto:"sjálfvirkt",light:"ljóst",dark:"dökkt"};
+function isDark(){const t=document.documentElement.dataset.theme;return t==="dark"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches);}
+function applyTheme(t){document.documentElement.dataset.theme=t;store("gj_theme",t);document.querySelectorAll("#themeSeg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.t===t)));$("metaTheme").content=isDark()?"#171c19":"#ffffff";}
+document.querySelectorAll("#themeSeg button").forEach(b=>b.onclick=()=>applyTheme(b.dataset.t));
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>applyTheme(document.documentElement.dataset.theme||"auto"));
+applyTheme(recall("gj_theme","auto"));
+
+/* ---------- Month and period ---------- */
+// Billing month runs 16th of the previous month to 15th of this month.
+// From the 16th on, the default month is therefore next month.
+(function(){const t=new Date().toLocaleDateString("sv-SE",{timeZone:"Atlantic/Reykjavik"});let[y,m,d]=t.split("-").map(Number);if(d>=16){m++;if(m>12){m=1;y++;}}document.getElementById("period").value=`${y}-${String(m).padStart(2,"0")}`;})();
+function defaultRange(pm){const m=String(pm||"").match(/^(\d{4})-(\d{2})$/);if(!m)return null;const prev=new Date(Date.UTC(+m[1],+m[2]-2,16));return{from:prev.toISOString().slice(0,10),to:`${m[1]}-${m[2]}-15`};}
+function setDefaultRange(){const r=defaultRange(month());if(r){$("dateFrom").value=r.from;$("dateTo").value=r.to;}updateMonthLabel();}
+const IS_SHORT=["jan","feb","mar","apr","maí","jún","júl","ágú","sep","okt","nóv","des"];
+function shortDate(d){const m=String(d||"").match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?`${Number(m[3])}. ${IS_SHORT[Number(m[2])-1]}`:"";}
+function updateMonthLabel(){const m=String(month()||"").match(/^(\d{4})-(\d{2})$/);if(!m)return;const n=IS_MONTHS[Number(m[2])-1];$("mName").textContent=`${n[0].toUpperCase()+n.slice(1)} ${m[1]}`;const f=$("dateFrom").value,t=$("dateTo").value;$("mRange").textContent=f&&t?`${shortDate(f)} – ${shortDate(t)}`:"";}
+function shiftMonth(k){const m=String(month()).match(/^(\d{4})-(\d{2})$/);if(!m)return;const d=new Date(Date.UTC(+m[1],+m[2]-1+k,1));$("period").value=d.toISOString().slice(0,7);updateMonthLabel();loadMonth();}
+$("prevM").onclick=()=>shiftMonth(-1);$("nextM").onclick=()=>shiftMonth(1);
+const IS_MSHORT=["Jan","Feb","Mar","Apr","Maí","Jún","Júl","Ágú","Sep","Okt","Nóv","Des"];
+function billingMonthNow(){const t=new Date().toLocaleDateString("sv-SE",{timeZone:"Atlantic/Reykjavik"});let[y,m,d]=t.split("-").map(Number);if(d>=16){m++;if(m>12){m=1;y++;}}return `${y}-${String(m).padStart(2,"0")}`;}
+let mpYear=0;
+function drawPicker(){const sel=month(),now=billingMonthNow();$("mpYear").textContent=mpYear;const g=$("mpGrid");g.replaceChildren();
+  IS_MSHORT.forEach((n,i)=>{const v=`${mpYear}-${String(i+1).padStart(2,"0")}`;const b=document.createElement("button");b.type="button";b.textContent=n;
+    if(v===sel)b.className="sel";else if(v===now)b.className="now";b.onclick=()=>{closePicker();if(v!==month()){$("period").value=v;updateMonthLabel();loadMonth();}};g.append(b);});}
+function openPicker(){mpYear=Number(String(month()).slice(0,4))||new Date().getFullYear();drawPicker();$("mpop").hidden=false;}
+function closePicker(){$("mpop").hidden=true;}
+$("monthLbl").onclick=e=>{e.stopPropagation();$("mpop").hidden?openPicker():closePicker();};
+$("mpPrev").onclick=e=>{e.stopPropagation();mpYear--;drawPicker();};
+$("mpNext").onclick=e=>{e.stopPropagation();mpYear++;drawPicker();};
+$("mpNow").onclick=()=>{closePicker();const v=billingMonthNow();if(v!==month()){$("period").value=v;updateMonthLabel();loadMonth();}};
+$("mpop").addEventListener("click",e=>e.stopPropagation());
+document.addEventListener("click",()=>closePicker());
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closePicker();});
+["dateFrom","dateTo"].forEach(id=>$(id).addEventListener("change",updateMonthLabel));
 function fmt(d){if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return null;const[y,m,dd]=d.split("-").map(Number);const c=new Date(Date.UTC(y,m-1,dd));if(c.getUTCFullYear()!==y||c.getUTCMonth()!==m-1||c.getUTCDate()!==dd)return null;return `${String(dd).padStart(2,"0")}.${String(m).padStart(2,"0")}.${y}`;}
-function chosenPeriod(){const a=fmt($("dateFrom").value),b=fmt($("dateTo").value);if(!a||!b)throw new Error("Veldu bæði upphaf og lok tímabils.");if($("dateFrom").value>$("dateTo").value)throw new Error("Lok verða eftir upphaf.");return `${a} - ${b}`;}
-function readSavedPeriod(t){const m=String(t||"").match(/^(\d{2})\.(\d{2})\.(\d{4})\s*-\s*(\d{2})\.(\d{2})\.(\d{4})$/);if(!m)return;const f=`${m[3]}-${m[2]}-${m[1]}`,to=`${m[6]}-${m[5]}-${m[4]}`;if(fmt(f)&&fmt(to)){$("dateFrom").value=f;$("dateTo").value=to;}}
-function clearHead(){["fStod","fName","fKt","dateFrom","dateTo"].forEach(id=>$(id).value="");S3_EDIT.forEach(id=>{$(id).value="";});}
+function chosenPeriod(){const a=fmt($("dateFrom").value),b=fmt($("dateTo").value);if(!a||!b)throw new Error("Veldu bæði upphaf og lok tímabils.");if($("dateFrom").value>$("dateTo").value)throw new Error("Lok tímabils verða að vera eftir upphaf.");return `${a} - ${b}`;}
+function readSavedPeriod(t){const m=String(t||"").match(/^(\d{2})\.(\d{2})\.(\d{4})\s*-\s*(\d{2})\.(\d{2})\.(\d{4})$/);if(!m)return false;const f=`${m[3]}-${m[2]}-${m[1]}`,to=`${m[6]}-${m[5]}-${m[4]}`;if(fmt(f)&&fmt(to)){$("dateFrom").value=f;$("dateTo").value=to;return true;}return false;}
+function clearHead(){["fStod","fName","fKt","fPrice"].forEach(id=>$(id).value="");setDefaultRange();S3_EDIT.forEach(id=>{$(id).value="";});}
+
+/* ---------- Data model ---------- */
 function sections(){let L=JSON.parse(JSON.stringify(LEFT)),R=JSON.parse(JSON.stringify(RIGHT));customs.forEach(c=>{let arr=c.side==="right"?R:L;let ex=arr.flatMap(s=>s.items).find(i=>i[0]===c.code);if(ex){ex[1]=c.label;ex[2]=Number(c.units);}else{let e=arr.find(s=>s.title==="Viðbót");if(!e){e={title:"Viðbót",items:[]};arr.push(e);}e.items.push([c.code,c.label,Number(c.units)]);}});return {left:L,right:R};}
 function allJobs(){const s=sections();return [...s.left,...s.right].flatMap(g=>g.items);}
+function unitMap(){const m={};allJobs().forEach(([c,,u])=>m[c]=Number(u)||0);return m;}
 function s3num(id){const v=$(id).value.trim();if(v==="")return 0;const n=Number(String(v).replace(",","."));return Number.isFinite(n)?n:0;}
-function s3calc(){const dg=s3num("s3_dagar");let st=s3num("s3_star"),sj=s3num("s3_stj");st=st>1?st/100:st;sj=sj>1?sj/100:sj;const a=s3num("s3_a"),b=s3num("s3_b"),h=s3num("s3_heild");const c1=dg*8,c2=c1*st,c3=c2*(1-sj),c4=Math.min(a+b,20),c5=c3-c4,c6=Math.max(0,h-c5),be=c6*19.5;return{c1,c2,c3,c4,c5,c6,be};}
+function s3calc(){const dg=s3num("s3_dagar");let st=s3num("s3_star"),sj=s3num("s3_stj");st=st>1?st/100:st;sj=sj>1?sj/100:sj;const a=s3num("s3_a"),b=s3num("s3_b"),h=s3num("s3_heild");const c1=dg*8,c2=c1*st,c3=c2*(1-sj),c4=Math.min(a+b,20),c5=c3-c4,c6=Math.max(0,h-c5),be=Math.min(c6,100)*19.5;return{c1,c2,c3,c4,c5,c6,be};}
 function updateS3(){const c=s3calc();$("s3_c1").value=c.c1.toFixed(1);$("s3_c2").value=c.c2.toFixed(1);$("s3_c3").value=c.c3.toFixed(1);$("s3_c4").value=c.c4.toFixed(0);$("s3_c5").value=c.c5.toFixed(1);$("s3_c6").value=c.c6.toFixed(1);$("s3_be").value=c.be.toFixed(1);return c;}
-function updateToggleBtn(){const b=$("toggleHidden");b.setAttribute("aria-pressed",String(showHidden));b.textContent=showHidden?"Fela faldar raðir: ON":"Sýna faldar raðir: OFF";}
-function renderSide(el,groups){
-const old=new Map([...el.querySelectorAll("details")].map(d=>[d.dataset.title,d.open]));
-el.replaceChildren();
-groups.forEach(g=>{
-let items=g.items;
-if(!showHidden)items=items.filter(it=>!hidden.has(it[0]));
-if(!items.length)return;
-let d=document.createElement("details");d.dataset.title=g.title;d.open=(old.get(g.title)??true);
-let s=document.createElement("summary");s.textContent=g.title;d.append(s);
-let h=document.createElement("div");h.className="hrow";
-let heads=showHidden?["✓","Lýsing","Taxti","Ein.","Fjöldi"]:["Lýsing","Taxti","Ein.","Fjöldi"];
-h.style.gridTemplateColumns=showHidden?"34px minmax(0,1fr) 53px 42px 112px":"minmax(0,1fr) 53px 42px 112px";
-heads.forEach(t=>{let c=document.createElement("div");c.textContent=t;h.append(c);});d.append(h);
-items.forEach(([code,name,units])=>{
-let isH=hidden.has(code);
-let r=document.createElement("div");r.className="rrow"+(isH?" hidden-row":"");
-r.style.gridTemplateColumns=showHidden?"34px minmax(0,1fr) 53px 42px 112px":"minmax(0,1fr) 53px 42px 112px";
-if(showHidden){let c0=document.createElement("div");let cb=document.createElement("input");cb.type="checkbox";cb.className="vischeck";cb.checked=!isH;cb.title="Sýna röð";cb.onchange=()=>setHidden(code,!cb.checked);c0.append(cb);r.append(c0);}
-let c1=document.createElement("div");c1.textContent=name;
-let c2=document.createElement("div");c2.textContent=code;
-let c3=document.createElement("div");c3.style.textAlign="center";c3.textContent=units;
-let c4=document.createElement("div");c4.className="grey";
-let mn=document.createElement("button");mn.textContent="−";mn.onclick=()=>change(code,-1);
-let nm=document.createElement("span");nm.className="cnt";nm.textContent=counts[code]||0;
-let pl=document.createElement("button");pl.className="plus";pl.textContent="+";pl.onclick=()=>change(code,1);
-mn.disabled=pl.disabled=busy||loading;
-c4.append(mn,nm,pl);r.append(c1,c2,c3,c4);d.append(r);
-});
-el.append(d);
-});
+function parsePrice(v){const n=Number(String(v??"").replace(/\s|kr\.?/gi,"").replace(",","."));return String(v??"").trim()!==""&&Number.isFinite(n)&&n>0?n:null;}
+function curPrice(){return parsePrice($("fPrice").value)??tplPrice;}
+function updateLive(){const c=updateS3();const U=unitMap();let u=0;Object.keys(counts).forEach(cd=>{u+=(counts[cd]||0)*(U[cd]||0);});const tot=u+c.be;$("live").textContent=`${fmtNum(tot)} ein.`;
+  if($("sumLine").hidden)return;const pr=curPrice();$("sumLine").innerHTML=pr?`Samtals <b>${fmtNum(tot)} ein.</b> × ${pr.toLocaleString("is-IS",{maximumFractionDigits:2})} kr. = <b>${Math.round(tot*pr).toLocaleString("is-IS")} kr.</b>`:`Samtals <b>${fmtNum(tot)} ein.</b> – sláðu inn einingaverð til að sjá krónur.`;}
+function priceCells(ws){const out=[];ws.eachRow((row,rn)=>{const k=norm(row.getCell(11).value);if(/^samtals einingar/i.test(k))out.push(row.getCell(15));});return out;}
+function updateToggleBtn(){const b=$("toggleHidden");b.setAttribute("aria-pressed",String(showHidden));b.textContent=showHidden?"Ljúka við að fela raðir":"Fela / sýna raðir";}
+function updateUndo(){const last=undoStack[undoStack.length-1];$("undoBtn").disabled=!last||loading;$("undoBtn").title=last?`Afturkalla: ${last.d>0?"+1":"−1"} á ${last.code}`:"Ekkert til að afturkalla";}
+function cacheMonth(){if(!user)return;store(`gj_cache_${user.id}_${month()}`,counts);store(`gj_custom_${user.id}`,customs);}
+
+/* ---------- Rendering ---------- */
+function matches(code,name){if(!query)return true;const q=fold(query);return fold(code).includes(q)||fold(name).includes(q);}
+function cols(){return showHidden?"34px minmax(0,1fr) 48px 42px 124px":"minmax(0,1fr) 48px 42px 124px";}
+function makeRow(code,name,units){
+  const isH=hidden.has(code),c=counts[code]||0;
+  const r=document.createElement("div");r.className="rrow"+(isH?" hidden-row":"")+(c>0?" has":"");r.dataset.code=code;r.style.gridTemplateColumns=cols();
+  if(showHidden){const c0=document.createElement("div");const cb=document.createElement("input");cb.type="checkbox";cb.className="vischeck";cb.checked=!isH;cb.title="Sýna röð";cb.onchange=()=>setHidden(code,!cb.checked);c0.append(cb);r.append(c0);}
+  const c1=document.createElement("div");c1.textContent=name;
+  const c2=document.createElement("div");c2.className="code";c2.textContent=code;
+  const c3=document.createElement("div");c3.className="units";c3.textContent=fmtNum(units);
+  const c4=document.createElement("div");c4.className="ctl";
+  const mn=document.createElement("button");mn.type="button";mn.className="mn";mn.textContent="−";mn.setAttribute("aria-label",`Fækka ${code}`);mn.onclick=()=>change(code,-1);
+  const nm=document.createElement("span");nm.className="cnt";nm.textContent=c;
+  const pl=document.createElement("button");pl.type="button";pl.className="plus";pl.textContent="+";pl.setAttribute("aria-label",`Bæta við ${code}`);pl.onclick=()=>change(code,1);
+  mn.disabled=loading||c<=0;pl.disabled=loading;
+  c4.append(mn,nm,pl);r.append(c1,c2,c3,c4);return r;
+}
+function makeHead(){const h=document.createElement("div");h.className="hrow";h.style.gridTemplateColumns=cols();(showHidden?["✓","Lýsing","Taxti","Ein.","Fjöldi"]:["Lýsing","Taxti","Ein.","Fjöldi"]).forEach(t=>{const c=document.createElement("div");c.textContent=t;h.append(c);});return h;}
+function makeSection(title,items,{key,codes,fav,open}){
+  const d=document.createElement("details");d.className="sec"+(fav?" fav":"");d.dataset.title=key;d.open=open;
+  if(codes)d.dataset.codes=codes.join("|");
+  const s=document.createElement("summary");const t=document.createElement("span");t.className="t";t.textContent=title;const b=document.createElement("span");b.className="badge";s.append(t,b);d.append(s);
+  d.append(makeHead());items.forEach(([c,n,u])=>d.append(makeRow(c,n,u)));return d;
+}
+function renderSide(el,groups,openState){
+  el.replaceChildren();let shown=0;
+  groups.forEach(g=>{
+    let items=g.items.filter(it=>(showHidden||!hidden.has(it[0]))&&matches(it[0],it[1]));
+    if(!items.length)return;shown+=items.length;
+    el.append(makeSection(g.title,items,{key:g.title,codes:g.items.map(i=>i[0]),open:query?true:(openState.get(g.title)??true)}));
+  });
+  return shown;
+}
+function renderFav(openState){
+  const el=$("fav");el.replaceChildren();
+  if(query||showHidden)return;
+  const jobs=allJobs();const order=new Map(jobs.map((j,i)=>[j[0],i]));
+  const top=jobs.filter(([c])=>(usage[c]||0)>0&&!hidden.has(c)).sort((a,b)=>(usage[b[0]]||0)-(usage[a[0]]||0)).slice(0,FAV_N).sort((a,b)=>order.get(a[0])-order.get(b[0]));
+  if(top.length<2)return;
+  el.append(makeSection("★ Mest notað",top,{key:"__fav",fav:true,open:openState.get("__fav")??true}));
 }
 function render(){
-const s=sections();renderSide($("left"),s.left);renderSide($("right"),s.right);
-const c=updateS3();let u=0;allJobs().forEach(([cd,,w])=>{u+=(counts[cd]||0)*Number(w);});
-$("live").textContent=`${(u+c.be).toLocaleString("is-IS",{maximumFractionDigits:1})} ein.`;
-$("dl").disabled=$("dlTop").disabled=busy||loading;updateToggleBtn();
+  const openState=new Map([...document.querySelectorAll("details.sec[data-title]")].map(d=>[d.dataset.title,d.open]));
+  const s=sections();
+  renderFav(openState);
+  const n=renderSide($("left"),s.left,openState)+renderSide($("right"),s.right,openState);
+  $("noHits").hidden=!(query&&n===0);
+  $("s3Card").hidden=!!query;
+  refreshCounts();
+  $("dl").disabled=$("dlTop").disabled=busy||loading;updateToggleBtn();
 }
-function s3live(){const c=updateS3();let u=0;allJobs().forEach(([cd,,w])=>{u+=(counts[cd]||0)*Number(w);});$("live").textContent=`${(u+c.be).toLocaleString("is-IS",{maximumFractionDigits:1})} ein.`;scheduleS3Save();}
+function refreshCounts(bumpCode){
+  const U=unitMap();
+  document.querySelectorAll(".rrow[data-code]").forEach(r=>{
+    const code=r.dataset.code,c=counts[code]||0;
+    r.querySelector(".cnt").textContent=c;r.classList.toggle("has",c>0);
+    r.querySelector(".mn").disabled=loading||c<=0;r.querySelector(".plus").disabled=loading;
+    if(bumpCode===code){r.classList.remove("bump");void r.offsetWidth;r.classList.add("bump");}
+  });
+  document.querySelectorAll("details.sec[data-codes]").forEach(d=>{let n=0,e=0;d.dataset.codes.split("|").forEach(cd=>{const c=counts[cd]||0;n+=c;e+=c*(U[cd]||0);});d.querySelector(".badge").textContent=n?`${n} stk · ${fmtNum(e)} ein.`:"";});
+  updateLive();updateUndo();
+}
+
+/* ---------- Click queue: count changes at once, saves in the background ---------- */
+function qKey(){return "gj_queue_"+uid();}
+function saveQueue(){store(qKey(),queue);}
+function pendingFor(pm){const o={};queue.forEach(q=>{if(q.period===pm)o[q.code]=(o[q.code]||0)+q.d;});return o;}
+function updateSync(){const n=queue.length;$("sync").textContent=!n?"":(navigator.onLine?`Vistar… (${n})`:`Án nets – ${n} bíða`);}
+function change(code,d,fromUndo){
+  if(!user||loading)return;
+  const cur=counts[code]||0;if(d<0&&cur<=0)return;
+  counts[code]=cur+d;usage[code]=Math.max(0,(usage[code]||0)+d);
+  queue.push({period:month(),code,d});saveQueue();
+  if(!fromUndo){undoStack.push({period:month(),code,d});if(undoStack.length>50)undoStack.shift();}
+  if(navigator.vibrate)try{navigator.vibrate(12);}catch(e){}
+  refreshCounts(code);cacheMonth();updateSync();flush();
+}
+async function flush(){
+  if(flushing||!user)return;flushing=true;clearTimeout(retryTimer);updateSync();
+  let netFail=false;
+  while(queue.length){
+    if(!navigator.onLine){netFail=true;break;}
+    const q=queue[0];
+    try{
+      const{data,error}=await sb.rpc("change_tally",{p_period:q.period,p_code:q.code,p_delta:q.d});
+      if(error)throw error;
+      queue.shift();saveQueue();
+      if(q.period===month()&&!loading){counts[q.code]=Number(data)+(pendingFor(q.period)[q.code]||0);refreshCounts();cacheMonth();}
+    }catch(e){
+      if(isNetErr(e)){netFail=true;break;}
+      queue.shift();saveQueue();status("Ekki vistað: "+e.message,true);
+      if(q.period===month())loadMonth();
+    }
+    updateSync();
+  }
+  flushing=false;updateSync();
+  if(queue.length&&netFail)retryTimer=setTimeout(flush,5000);
+  else if(!queue.length&&$("status").textContent.startsWith("Án nets"))status("Allt vistað ✓",false);
+}
+async function drain(){flush();const t0=Date.now();while((queue.length||flushing)&&Date.now()-t0<15000){await new Promise(r=>setTimeout(r,200));}if(queue.length)throw new Error("Ekki tókst að vista alla smelli – athugaðu nettengingu.");}
+window.addEventListener("online",()=>{updateSync();flush();});
+window.addEventListener("offline",updateSync);
+function undo(){
+  const last=undoStack.pop();if(!last){updateUndo();return;}
+  if(last.period!==month()){undoStack=[];updateUndo();return;}
+  change(last.code,-last.d,true);toast(`Afturkallað: ${last.d>0?"+1":"−1"} á ${last.code}`);
+}
+$("undoBtn").onclick=undo;
+
+/* ---------- Section III ---------- */
+function s3live(){updateLive();scheduleS3Save();}
 async function saveS3Silent(){
-if(!user||loading||s3Saving)return;if(document.activeElement&&S3_EDIT.includes(document.activeElement.id))return;
-s3Saving=true;const lbl=$("s3auto");if(lbl)lbl.textContent="Sjálfvirk vistun: vista…";
-try{const o={};S3_EDIT.forEach(id=>o[id]=$(id).value.trim());const rows=Object.keys(o).map(field=>({user_id:user.id,period:month(),field,value:o[field]||""}));const{error}=await sb.from("tally_section3").upsert(rows,{onConflict:"user_id,period,field"});if(error)throw error;if(lbl)lbl.textContent="Sjálfvirk vistun: vistað ✓";}catch(e){if(lbl)lbl.textContent="Sjálfvirk vistun mistókst: "+e.message;}
-s3Saving=false;
+  if(!user||loading||s3Saving)return;if(document.activeElement&&S3_EDIT.includes(document.activeElement.id))return;
+  s3Saving=true;const lbl=$("s3auto");if(lbl)lbl.textContent="Sjálfvirk vistun: vista…";
+  try{const o={};S3_EDIT.forEach(id=>o[id]=$(id).value.trim());const rows=Object.keys(o).map(field=>({user_id:user.id,period:month(),field,value:o[field]||""}));const{error}=await sb.from("tally_section3").upsert(rows,{onConflict:"user_id,period,field"});if(error)throw error;if(lbl)lbl.textContent="Sjálfvirk vistun: vistað ✓";}catch(e){if(lbl)lbl.textContent="Sjálfvirk vistun mistókst: "+e.message;}
+  s3Saving=false;
 }
 function scheduleS3Save(){if(s3Timer)clearTimeout(s3Timer);const lbl=$("s3auto");if(lbl)lbl.textContent="Sjálfvirk vistun: skrifar…";s3Timer=setTimeout(saveS3Silent,2000);}
+
+/* ---------- Hidden rows ---------- */
 async function setHidden(code,hide){
-if(hide)hidden.add(code);else hidden.delete(code);render();
-localStorage.setItem("gj_hidden_"+(user?user.id:"anon"),JSON.stringify([...hidden]));
-if(!user)return;
-try{if(hide)await sb.from("job_visibility").upsert({user_id:user.id,code,hidden:true},{onConflict:"user_id,code"});else await sb.from("job_visibility").delete().eq("user_id",user.id).eq("code",code);}catch(e){status("Visibility ekki vistað: "+e.message,true);}
+  if(hide)hidden.add(code);else hidden.delete(code);render();
+  store("gj_hidden_"+uid(),[...hidden]);
+  if(!user)return;
+  try{const{error}=hide?await sb.from("job_visibility").upsert({user_id:user.id,code,hidden:true},{onConflict:"user_id,code"}):await sb.from("job_visibility").delete().eq("user_id",user.id).eq("code",code);if(error)throw error;}catch(e){status("Ekki tókst að vista falda röð: "+e.message,true);}
 }
-async function change(code,d){
-if(!user||busy||loading)return;
-if(!navigator.onLine){status("Engin nettenging – ekki vistað.",true);return;}
-busy=true;render();status("Vista…",false);
-try{const{data,error}=await sb.rpc("change_tally",{p_period:month(),p_code:code,p_delta:d});if(error)throw error;counts[code]=Number(data);status("Vistað ✓",false);}
-catch(e){status("Ekki vistað: "+e.message,true);}
-busy=false;render();
-}
+
+/* ---------- Loading ---------- */
 async function loadTemplate(){
-$("tplStatus").textContent="Sæki Excel-grunnskrá…";
-try{const{data,error}=await sb.storage.from(BUCKET).download(TPL_PATH);if(error)throw error;tplBytes=new Uint8Array(await data.arrayBuffer());$("tplStatus").textContent="Template ready: "+TPL_PATH;}
-catch(e){$("tplStatus").textContent="Storage error: "+e.message;}
+  $("tplStatus").textContent="Sæki Excel-grunnskrá…";
+  try{const{data,error}=await sb.storage.from(BUCKET).download(TPL_PATH);if(error)throw error;tplBytes=new Uint8Array(await data.arrayBuffer());
+    try{const wb=new ExcelJS.Workbook();await wb.xlsx.load(tplBytes);const cells=priceCells(wb.worksheets[0]);const v=cells.map(c=>Number(c.value)).find(n=>Number.isFinite(n)&&n>0);tplPrice=v||null;}catch(e){tplPrice=null;}
+    $("fPrice").placeholder=tplPrice?`${tplPrice.toLocaleString("is-IS")} (úr grunnskrá)`:"t.d. 231,7";
+    $("tplStatus").textContent="Excel-grunnskrá tilbúin."+(tplPrice?` Einingaverð í grunnskrá: ${tplPrice.toLocaleString("is-IS")} kr.`:"");updateLive();}
+  catch(e){$("tplStatus").textContent="Ekki tókst að sækja Excel-grunnskrá: "+e.message;}
 }
 async function loadMonth(){
-if(!user||busy)return;const v=++loadVersion;const pm=month();loading=true;if(s3Timer)clearTimeout(s3Timer);counts={};customs=[];clearHead();render();status(`Sæki ${pm}…`,false);
-try{
-const[r1,r2,r3,r4]=await Promise.all([
-sb.from("tally_counts").select("code,count").eq("user_id",user.id).eq("period",pm),
-sb.from("job_custom").select("*").eq("user_id",user.id),
-sb.from("tally_headers").select("*").eq("user_id",user.id).eq("period",pm).maybeSingle(),
-sb.from("job_visibility").select("code").eq("user_id",user.id)
-]);
-if(v!==loadVersion)return;
-if(r1.error)throw r1.error;if(r2.error)throw r2.error;if(r3.error)throw r3.error;if(r4.error)throw r4.error;
-(r1.data||[]).forEach(r=>counts[r.code]=Number(r.count)||0);
-customs=r2.data||[];
-hidden=new Set((r4.data||[]).map(r=>r.code));
-localStorage.setItem("gj_hidden_"+user.id,JSON.stringify([...hidden]));
-if(r3.data){$("fStod").value=r3.data.stod||"";$("fName").value=r3.data.name||"";$("fKt").value=r3.data.kt||"";readSavedPeriod(r3.data.per);}
-if(!$("fStod").value&&!$("fName").value&&!$("fKt").value){
-const prev=await sb.from("tally_headers").select("stod,name,kt").eq("user_id",user.id).lt("period",pm).order("period",{ascending:false}).limit(1).maybeSingle();
-if(v!==loadVersion)return;
-if(prev.data){$("fStod").value=prev.data.stod||"";$("fName").value=prev.data.name||"";$("fKt").value=prev.data.kt||"";}
+  if(!user)return;const v=++loadVersion;const pm=month();loading=true;if(s3Timer)clearTimeout(s3Timer);
+  counts={};customs=[];undoStack=[];clearHead();render();status(`Sæki ${pm}…`,false);
+  try{
+    const[r1,r2,r3,r4,r6]=await Promise.all([
+      sb.from("tally_counts").select("code,count").eq("user_id",user.id).eq("period",pm),
+      sb.from("job_custom").select("*").eq("user_id",user.id),
+      sb.from("tally_headers").select("*").eq("user_id",user.id).eq("period",pm).maybeSingle(),
+      sb.from("job_visibility").select("code").eq("user_id",user.id),
+      sb.from("tally_counts").select("code,count").eq("user_id",user.id)
+    ]);
+    if(v!==loadVersion)return;
+    for(const r of [r1,r2,r3,r4])if(r.error)throw r.error;
+    (r1.data||[]).forEach(r=>counts[r.code]=Number(r.count)||0);
+    const pend=pendingFor(pm);Object.keys(pend).forEach(c=>counts[c]=Math.max(0,(counts[c]||0)+pend[c]));
+    customs=r2.data||[];
+    hidden=new Set((r4.data||[]).map(r=>r.code));store("gj_hidden_"+user.id,[...hidden]);
+    usage={};(r6.data||[]).forEach(r=>usage[r.code]=(usage[r.code]||0)+(Number(r.count)||0));store("gj_usage_"+user.id,usage);
+    cacheMonth();
+    let gotPeriod=false;
+    if(r3.data){$("fStod").value=r3.data.stod||"";$("fName").value=r3.data.name||"";$("fKt").value=r3.data.kt||"";if(r3.data.unit_price!=null)$("fPrice").value=String(r3.data.unit_price).replace(".",",");gotPeriod=readSavedPeriod(r3.data.per);}
+    updateMonthLabel();
+    if(!gotPeriod)setDefaultRange();
+    if(!$("fStod").value&&!$("fName").value&&!$("fKt").value){
+      const prev=await sb.from("tally_headers").select("stod,name,kt").eq("user_id",user.id).lt("period",pm).order("period",{ascending:false}).limit(1).maybeSingle();
+      if(v!==loadVersion)return;
+      if(prev.data){$("fStod").value=prev.data.stod||"";$("fName").value=prev.data.name||"";$("fKt").value=prev.data.kt||"";}
+    }
+    if(!$("fPrice").value){
+      // Carry the unit price over from the latest earlier month that has one.
+      const pp=await sb.from("tally_headers").select("unit_price").eq("user_id",user.id).lt("period",pm).not("unit_price","is",null).order("period",{ascending:false}).limit(1).maybeSingle();
+      if(v!==loadVersion)return;
+      if(pp.data&&pp.data.unit_price!=null)$("fPrice").value=String(pp.data.unit_price).replace(".",",");
+    }
+    try{
+      const r5=await sb.from("tally_section3").select("field,value").eq("user_id",user.id).eq("period",pm);
+      if(r5.error)throw r5.error;
+      const s3={};(r5.data||[]).forEach(r=>s3[r.field]=r.value||"");S3_EDIT.forEach(id=>{if(s3[id]!=null)$(id).value=s3[id];});
+      if(!$("s3_star").value){
+        const[y2,m2]=pm.split("-").map(Number);const prevPm=new Date(Date.UTC(y2,m2-2,1)).toISOString().slice(0,7);
+        const rp=await sb.from("tally_section3").select("value").eq("user_id",user.id).eq("period",prevPm).eq("field","s3_star").maybeSingle();
+        if(v!==loadVersion)return;
+        $("s3_star").value=(rp.data&&rp.data.value!=null&&String(rp.data.value).trim()!=="")?rp.data.value:"100";
+      }
+    }catch(eS3){if(v===loadVersion)status(`${pm} hlaðinn, en III. kafli náðist ekki: ${eS3.message}`,true);return;}
+    status(`${pm} hlaðinn ✓`,false);
+  }catch(e){
+    if(v!==loadVersion)return;
+    if(isNetErr(e)){
+      // Offline: show the last known state of this month plus clicks not yet saved.
+      counts=recall(`gj_cache_${user.id}_${pm}`,{});customs=recall(`gj_custom_${user.id}`,[]);usage=recall("gj_usage_"+user.id,{});
+      const pend=pendingFor(pm);Object.keys(pend).forEach(c=>{if(!(c in counts))counts[c]=Math.max(0,pend[c]);});
+      status("Án nets – sýni síðast vistaða stöðu. Smellir vistast þegar netið kemur aftur.",false);
+    }else status("Hleðsla mistókst: "+e.message,true);
+  }
+  finally{if(loadVersion===v){loading=false;render();flush();}}
 }
-try{
-const r5=await sb.from("tally_section3").select("field,value").eq("user_id",user.id).eq("period",pm);
-if(r5.error)throw r5.error;
-const s3={};(r5.data||[]).forEach(r=>s3[r.field]=r.value||"");S3_EDIT.forEach(id=>{if(s3[id]!=null)$(id).value=s3[id];});
-if(!$("s3_star").value){
-const[y2,m2]=pm.split("-").map(Number);const prevPm=new Date(Date.UTC(y2,m2-2,1)).toISOString().slice(0,7);
-const rp=await sb.from("tally_section3").select("value").eq("user_id",user.id).eq("period",prevPm).eq("field","s3_star").maybeSingle();
-if(v!==loadVersion)return;
-if(rp.data&&rp.data.value!=null&&String(rp.data.value).trim()!==""){$("s3_star").value=rp.data.value;}
-else{$("s3_star").value="100";}
-}
-}catch(eS3){status(`${pm} hlaðinn ✓ - Section III þarf SQL-fix (field dálkur vantar)`,true);loading=false;render();return;}
-status(`${pm} hlaðinn ✓`,false);
-}catch(e){if(v===loadVersion)status("Hleðsla mistókst: "+e.message,true);}
-finally{if(loadVersion===v){loading=false;render();}}
-}
+
+/* ---------- Events ---------- */
 S3_EDIT.forEach(id=>{$(id).addEventListener("input",s3live);$(id).addEventListener("blur",()=>{if(s3Timer)clearTimeout(s3Timer);saveS3Silent();});});
 $("showPass").onchange=()=>{$("pass").type=$("showPass").checked?"text":"password";};
-$("period").onchange=()=>{if(!busy)loadMonth();};
-$("toggleHidden").onclick=()=>{showHidden=!showHidden;render();status(showHidden?"Breytingahamur: hakaðu af til að fela raðir.":"Talningarhamur: gátreitir faldir.",false);};
+
+$("fPrice").addEventListener("input",updateLive);
+$("calcKr").onclick=()=>{const el=$("sumLine");el.hidden=!el.hidden;$("calcKr").textContent=el.hidden?"Reikna krónutölu":"Fela krónutölu";updateLive();};
+$("search").addEventListener("input",()=>{query=$("search").value.trim();render();});
+$("searchClear").onclick=()=>{$("search").value="";query="";render();$("search").focus();};
+$("toggleHidden").onclick=()=>{showHidden=!showHidden;render();status(showHidden?"Hakaðu af þær raðir sem þú vilt fela.":"Raðir faldar.",false);};
 $("saveHead").onclick=async()=>{
-if(!user||busy||loading)return;let range;try{range=chosenPeriod();}catch(e){showHeadError(e.message);return;}
-busy=true;render();
-const{error}=await sb.from("tally_headers").upsert({user_id:user.id,period:month(),stod:$("fStod").value,per:range,name:$("fName").value,kt:$("fKt").value},{onConflict:"user_id,period"});
-if(error)showHeadError(error.message);else status("Vistað ✓",false);busy=false;render();
+  if(!user||busy||loading)return;let range;try{range=chosenPeriod();}catch(e){showHeadError(e.message);return;}
+  busy=true;render();
+  const pv=$("fPrice").value.trim();if(pv&&parsePrice(pv)==null){showHeadError("Einingaverð er ekki gild tala.");busy=false;render();return;}
+  const{error}=await sb.from("tally_headers").upsert({user_id:user.id,period:month(),stod:$("fStod").value,per:range,name:$("fName").value,kt:$("fKt").value,unit_price:parsePrice(pv)},{onConflict:"user_id,period"});
+  if(error)showHeadError(error.message);else{status("Vistað ✓",false);toast("Upplýsingar vistaðar");}busy=false;render();
 };
 $("rst").onclick=async()=>{
-if(!user||busy||loading)return;if(!confirm(`Núllstilla ${month()}?`))return;busy=true;render();
-const{error}=await sb.rpc("reset_tally_month",{p_period:month()});
-if(!error){
-counts={};S3_EDIT.forEach(id=>{$(id).value="";});$("s3_star").value="100";
-try{await sb.from("tally_section3").delete().eq("user_id",user.id).eq("period",month());}catch(e){}
-}
-if(error)status(error.message,true);else status("Núllstillt.",false);busy=false;render();};
-$("cAdd").onclick=async()=>{
-if(!user)return;const code=$("cCode").value.trim(),label=$("cLabel").value.trim(),units=Number($("cUnits").value);
-if(!code||!label||!Number.isFinite(units)||units<0){status("Vantar taxta/heiti/ein.",true);return;}
-const{error}=await sb.from("job_custom").upsert({user_id:user.id,code,label,units,side:$("cSide").value},{onConflict:"user_id,code"});
-if(error)status(error.message,true);else loadMonth();
+  if(!user||busy||loading)return;if(!confirm(`Núllstilla alla talningu fyrir ${month()}? Þetta er ekki hægt að afturkalla.`))return;
+  busy=true;render();
+  try{
+    await drain();
+    const{error}=await sb.rpc("reset_tally_month",{p_period:month()});if(error)throw error;
+    counts={};undoStack=[];S3_EDIT.forEach(id=>{$(id).value="";});$("s3_star").value="100";
+    try{await sb.from("tally_section3").delete().eq("user_id",user.id).eq("period",month());}catch(e){}
+    cacheMonth();status("Núllstillt.",false);
+  }catch(e){status(e.message,true);}
+  busy=false;render();
 };
-$("cDel").onclick=async()=>{if(!user)return;const code=$("cCode").value.trim();if(!code)return;await sb.from("job_custom").delete().eq("user_id",user.id).eq("code",code);loadMonth();};
 async function download(){
-if(!user||busy||loading)return;if(!tplBytes){showHeadError("Template vantar.");return;}
-let range;try{range=chosenPeriod();}catch(e){showHeadError(e.message);return;}
-busy=true;render();status("Útbý Excel…",false);
-try{
-const{data,error}=await sb.from("tally_counts").select("code,count").eq("user_id",user.id).eq("period",month());
-if(error)throw error;const cur={};(data||[]).forEach(r=>cur[r.code]=Number(r.count)||0);counts=cur;render();
-const wb=new ExcelJS.Workbook();await wb.xlsx.load(tplBytes);const ws=wb.worksheets[0];
-const allowed=new Set(allJobs().map(j=>j[0]));const matched=new Set();
-ws.eachRow(row=>{
-let l=norm(row.getCell(3).value),r=norm(row.getCell(12).value);
-if(allowed.has(l)){row.getCell(6).value=(cur[l]||0)===0?null:cur[l];matched.add(l);}
-if(allowed.has(r)){row.getCell(15).value=(cur[r]||0)===0?null:cur[r];matched.add(r);}
-});
-const miss=[...allowed].filter(c=>(cur[c]||0)>0&&!matched.has(c));
-if(miss.length)throw new Error("Taxtar fundust ekki í grunnskrá: "+miss.join(", "));
-ws.getCell("D2").value=range;
-if($("fStod").value.trim())ws.getCell("B3").value=$("fStod").value;
-if($("fName").value.trim())ws.getCell("K2").value=$("fName").value;
-if($("fKt").value.trim())ws.getCell("K3").value=$("fKt").value;
-const tn=v=>{if(v===""||v==null)return null;const n=Number(String(v).replace(",","."));return Number.isFinite(n)?n:null;};
-let v=tn($("s3_dagar").value);if(v!=null)ws.getCell("L31").value=v;
-v=tn($("s3_star").value);if(v!=null)ws.getCell("M32").value=v>1?v/100:v;
-v=tn($("s3_stj").value);if(v!=null)ws.getCell("M35").value=v>1?v/100:v;
-v=tn($("s3_a").value);if(v!=null)ws.getCell("M39").value=v;
-v=tn($("s3_b").value);if(v!=null)ws.getCell("M40").value=v;
-v=tn($("s3_heild").value);if(v!=null)ws.getCell("M44").value=v;
-wb.calcProperties.fullCalcOnLoad=true;
-const buf=await wb.xlsx.writeBuffer();
-const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));a.download=`Gjaldskra-${fileMonthPart()}.xlsx`;document.body.append(a);a.click();a.remove();
-status("Excel sótt - opnaðu í Excel og yfirfarðu.",false);
-}catch(e){showHeadError("Excel mistókst: "+e.message);}
-busy=false;render();
+  if(!user||busy||loading)return;if(!tplBytes){showHeadError("Excel-grunnskrá vantar – endurhlaðið síðuna.");return;}
+  let range;try{range=chosenPeriod();}catch(e){showHeadError(e.message);return;}
+  busy=true;render();status("Útbý Excel…",false);
+  try{
+    await drain();
+    const{data,error}=await sb.from("tally_counts").select("code,count").eq("user_id",user.id).eq("period",month());
+    if(error)throw error;const cur={};(data||[]).forEach(r=>cur[r.code]=Number(r.count)||0);counts=cur;cacheMonth();render();
+    const wb=new ExcelJS.Workbook();await wb.xlsx.load(tplBytes);const ws=wb.worksheets[0];
+    const allowed=new Set(allJobs().map(j=>j[0]));const matched=new Set();
+    ws.eachRow(row=>{
+      let l=norm(row.getCell(3).value),r=norm(row.getCell(12).value);
+      if(allowed.has(l)){row.getCell(6).value=(cur[l]||0)===0?null:cur[l];matched.add(l);}
+      if(allowed.has(r)){row.getCell(15).value=(cur[r]||0)===0?null:cur[r];matched.add(r);}
+    });
+    const miss=[...allowed].filter(c=>(cur[c]||0)>0&&!matched.has(c));
+    if(miss.length)throw new Error("Taxtar fundust ekki í grunnskrá: "+miss.join(", "));
+    ws.getCell("D2").value=range;
+    if($("fStod").value.trim())ws.getCell("B3").value=$("fStod").value;
+    if($("fName").value.trim())ws.getCell("K2").value=$("fName").value;
+    if($("fKt").value.trim())ws.getCell("K3").value=$("fKt").value;
+    const tn=v=>{if(v===""||v==null)return null;const n=Number(String(v).replace(",","."));return Number.isFinite(n)?n:null;};
+    let v=tn($("s3_dagar").value);if(v!=null)ws.getCell("L31").value=v;
+    v=tn($("s3_star").value);if(v!=null)ws.getCell("M32").value=v>1?v/100:v;
+    v=tn($("s3_stj").value);if(v!=null)ws.getCell("M35").value=v>1?v/100:v;
+    v=tn($("s3_a").value);if(v!=null)ws.getCell("M39").value=v;
+    v=tn($("s3_b").value);if(v!=null)ws.getCell("M40").value=v;
+    v=tn($("s3_heild").value);if(v!=null)ws.getCell("M44").value=v;
+    const pr=parsePrice($("fPrice").value);
+    if(pr!=null){const cells=priceCells(ws);if(!cells.length)throw new Error("Fann ekki reiti fyrir einingaverð („Samtals einingar“) í grunnskrá.");cells.forEach(c=>c.value=pr);}
+    wb.calcProperties.fullCalcOnLoad=true;
+    const buf=await wb.xlsx.writeBuffer();
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));a.download=`Gjaldskra-${fileMonthPart()}.xlsx`;document.body.append(a);a.click();a.remove();
+    status("Excel sótt – opnaðu í Excel og yfirfarðu.",false);toast("Excel sótt");
+  }catch(e){showHeadError("Excel mistókst: "+e.message);}
+  busy=false;render();
 }
 $("dl").onclick=$("dlTop").onclick=download;
+
+/* ---------- Login ---------- */
 $("btnIn").onclick=async()=>{authMsg("Skrái inn…",false);const{error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("pass").value});if(error)authMsg(error.message,true);else authMsg("Innskráð ✓",false);};
-$("btnUp").onclick=async()=>{authMsg("Nýskrái…",false);const{error}=await sb.auth.signUp({email:$("email").value.trim(),password:$("pass").value});authMsg(error?error.message:"Nýskráð - skráðu þig inn.",!!error);};
+$("btnUp").onclick=async()=>{authMsg("Nýskrái…",false);const{error}=await sb.auth.signUp({email:$("email").value.trim(),password:$("pass").value});authMsg(error?error.message:"Nýskráð – skráðu þig inn.",!!error);};
 $("btnOut").onclick=async()=>{await sb.auth.signOut();authMsg("Ekki innskráð/ur",false);};
 sb.auth.onAuthStateChange((_e,s)=>{
-const nu=s?.user||null;if(user?.id===nu?.id)return;user=nu;
-if(user){authMsg(`Innskráð/ur: ${user.email}`,false);$("authSummary").textContent=`Innskráð/ur: ${user.email} – smella til að opna / loka`;$("authCard").open=false;}else{authMsg("Ekki innskráð/ur",false);$("authSummary").textContent=`Innskráning – smella til að opna / loka`;$("authCard").open=true;}
-$("app").hidden=!user;
-if(user){try{hidden=new Set(JSON.parse(localStorage.getItem("gj_hidden_"+user.id)||"[]"));}catch(e){}loadTemplate();loadMonth();}
-else{++loadVersion;counts={};customs=[];tplBytes=null;clearHead();render();}
+  const nu=s?.user||null;if(user?.id===nu?.id)return;user=nu;
+  if(user){authMsg(`Innskráð/ur: ${user.email}`,false);$("authSummary").textContent=`Innskráð/ur: ${user.email}`;$("authCard").open=false;}
+  else{authMsg("Ekki innskráð/ur",false);$("authSummary").textContent="Innskráning";$("authCard").open=true;}
+  $("app").hidden=!user;
+  if(user){hidden=new Set(recall("gj_hidden_"+user.id,[]));usage=recall("gj_usage_"+user.id,{});queue=recall(qKey(),[]);updateSync();loadTemplate();loadMonth();}
+  else{++loadVersion;counts={};customs=[];queue=[];undoStack=[];usage={};tplBytes=null;clearHead();updateSync();render();}
 });
-try{hidden=new Set(JSON.parse(localStorage.getItem("gj_hidden_anon")||"[]"));}catch(e){}
+hidden=new Set(recall("gj_hidden_anon",[]));
+setDefaultRange();
 render();
+
+if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").catch(()=>{});});}
 </script>
 </body>
 </html>
